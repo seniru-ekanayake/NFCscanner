@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lanka-DNA · Authentication System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #e8edf2;
+  --bg-dark:   #dde3ea;
+  --surface:   rgba(255,255,255,0.62);
+  --surface-2: rgba(255,255,255,0.38);
+  --nm-light:  #ffffff;
+  --nm-shadow: #c8cdd4;
+  --navy:      #0e2240;
+  --teal:      #1b6b5a;
+  --teal-mid:  #2a8f73;
+  --gold:      #b8935a;
+  --gold-lt:   #d4ac72;
+  --danger:    #c0392b;
+  --danger-lt: #e74c3c;
+  --text-1:    #0e2240;
+  --text-2:    #4a5568;
+  --text-3:    #8a9ab0;
+  --success:   #1b6b5a;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --glass-border: rgba(255,255,255,0.65);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text-1);
+  padding: 32px 20px 48px;
+}
+
+/* Ambient background orbs */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  width: 500px; height: 500px;
+  top: -100px; right: -100px;
+  background: radial-gradient(circle, rgba(27,107,90,0.12) 0%, transparent 70%);
+}
+body::after {
+  width: 400px; height: 400px;
+  bottom: -80px; left: -80px;
+  background: radial-gradient(circle, rgba(184,147,90,0.10) 0%, transparent 70%);
+}
+
+.page { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+
+/* ──────────────── HEADER ──────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+  padding: 20px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px rgba(14,34,64,0.08);
+}
+.header-brand { display: flex; align-items: center; gap: 14px; }
+.header-logo {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--teal), var(--navy));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(27,107,90,0.30);
+}
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.5px;
+}
+.brand-name span { color: var(--teal); }
+.brand-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.header-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, rgba(27,107,90,0.10), rgba(27,107,90,0.06));
+  border: 1px solid rgba(27,107,90,0.20);
+  border-radius: 40px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--teal);
+  letter-spacing: 0.5px;
+}
+.badge-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px rgba(27,107,90,0.20);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 3px rgba(27,107,90,0.20); }
+  50%      { box-shadow: 0 0 0 6px rgba(27,107,90,0.08); }
+}
+
+/* ──────────────── GRID ──────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+@media (max-width: 780px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* ──────────────── GLASS CARD ──────────────── */
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(14,34,64,0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+}
+.card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 20px;
+}
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+/* ──────────────── SCANNER CARD ──────────────── */
+.scanner-card {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 28px;
+}
+
+/* SVG Scanner Ring */
+.scanner-wrap {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scanner-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scan-ring-outer {
+  fill: none;
+  stroke: rgba(27,107,90,0.15);
+  stroke-width: 1;
+}
+.scan-ring-mid {
+  fill: none;
+  stroke: rgba(27,107,90,0.10);
+  stroke-width: 1;
+}
+.scan-ring-active {
+  fill: none;
+  stroke: var(--teal-mid);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 40 260;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.scan-ring-active-2 {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 20 280;
+  transform-origin: center;
+  transform: rotate(30deg);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.scanning .scan-ring-active {
+  opacity: 1;
+  animation: rotate-ring 2s linear infinite;
+}
+.scanning .scan-ring-active-2 {
+  opacity: 1;
+  animation: rotate-ring 3s linear infinite reverse;
+}
+.authentic .scan-ring-active { opacity: 1; stroke: var(--teal); stroke-dasharray: 300 0; animation: none; }
+.fake .scan-ring-active { opacity: 1; stroke: var(--danger); stroke-dasharray: 300 0; animation: none; }
+@keyframes rotate-ring { to { transform: rotate(270deg); } }
+
+.scan-tick-marks { fill: none; stroke: rgba(14,34,64,0.12); stroke-width: 1; }
+
+/* Neumorphic center button */
+.nfc-center {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow:
+    8px 8px 18px var(--nm-shadow),
+    -8px -8px 18px var(--nm-light),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.nfc-center.scanning {
+  box-shadow:
+    4px 4px 10px var(--nm-shadow),
+    -4px -4px 10px var(--nm-light),
+    inset 0 1px 0 rgba(255,255,255,0.6),
+    0 0 24px rgba(27,107,90,0.18);
+  animation: gentle-pulse 1.5s ease-in-out infinite;
+}
+.nfc-center.authentic {
+  box-shadow: 8px 8px 18px var(--nm-shadow), -8px -8px 18px var(--nm-light),
+    0 0 0 3px rgba(27,107,90,0.25), 0 0 30px rgba(27,107,90,0.12);
+}
+.nfc-center.fake {
+  box-shadow: 8px 8px 18px var(--nm-shadow), -8px -8px 18px var(--nm-light),
+    0 0 0 3px rgba(192,57,43,0.25), 0 0 30px rgba(192,57,43,0.12);
+}
+@keyframes gentle-pulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.03); }
+}
+.nfc-icon-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.scanner-status {
+  text-align: center;
+  min-height: 40px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+}
+.status-primary {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+  transition: color 0.3s;
+}
+.status-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ──────────────── NEUMORPHIC BUTTONS ──────────────── */
+.btn-group { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.nm-btn {
+  width: 100%;
+  padding: 14px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.nm-btn-primary {
+  background: linear-gradient(135deg, var(--teal), #145e4c);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(27,107,90,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.nm-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 22px rgba(27,107,90,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+  transform: translateY(-1px);
+}
+.nm-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(27,107,90,0.30);
+}
+.nm-btn-danger {
+  background: var(--bg);
+  color: var(--danger);
+  border: 1.5px solid rgba(192,57,43,0.25);
+  box-shadow: 4px 4px 10px var(--nm-shadow), -4px -4px 10px var(--nm-light);
+}
+.nm-btn-danger:hover:not(:disabled) {
+  background: rgba(192,57,43,0.06);
+  border-color: rgba(192,57,43,0.40);
+}
+.nm-btn-ghost {
+  background: var(--bg);
+  color: var(--text-2);
+  box-shadow: 4px 4px 10px var(--nm-shadow), -4px -4px 10px var(--nm-light);
+}
+.nm-btn-ghost:hover:not(:disabled) { color: var(--text-1); }
+.nm-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ──────────────── RIGHT COLUMN ──────────────── */
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ──────────────── WAVEFORM ──────────────── */
+.wave-card { padding: 24px 28px; }
+.wave-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.wave-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.wave-pill-idle    { background: rgba(14,34,64,0.06); color: var(--text-3); }
+.wave-pill-active  { background: rgba(27,107,90,0.12); color: var(--teal); }
+.wave-pill-danger  { background: rgba(192,57,43,0.10); color: var(--danger); }
+
+#waveCanvas {
+  width: 100%;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-dark);
+  box-shadow: inset 3px 3px 8px var(--nm-shadow), inset -3px -3px 8px var(--nm-light);
+  display: block;
+}
+
+/* ──────────────── METRICS ROW ──────────────── */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.metric-chip {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 8px var(--nm-shadow), -3px -3px 8px var(--nm-light),
+    inset 0 1px 0 rgba(255,255,255,0.7);
+  padding: 12px 14px;
+}
+.metric-chip-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 5px;
+}
+.metric-chip-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+  transition: color 0.4s;
+}
+.metric-chip-value.ok   { color: var(--teal); }
+.metric-chip-value.err  { color: var(--danger); }
+.metric-chip-value.warn { color: var(--gold); }
+.metric-chip-value.idle { color: var(--text-3); }
+
+/* ──────────────── FINGERPRINT + INFO ROW ──────────────── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 780px) { .bottom-row { grid-template-columns: 1fr; } }
+
+/* Fingerprint grid */
+.fp-wrap {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2.5px;
+  margin-top: 14px;
+}
+.fp-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--nm-shadow);
+  transition: background 0.08s ease;
+}
+
+/* Info list */
+.info-list { margin-top: 4px; display: flex; flex-direction: column; gap: 0; }
+.info-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(14,34,64,0.07);
+}
+.info-row:last-child { border-bottom: none; }
+.info-key {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0.3px;
+  display: flex; align-items: center; gap: 7px;
+}
+.info-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-2);
+  text-align: right;
+  transition: color 0.4s;
+}
+.info-val.ok   { color: var(--teal);   font-weight: 600; }
+.info-val.err  { color: var(--danger); font-weight: 600; }
+.info-val.warn { color: var(--gold);   font-weight: 600; }
+
+/* ──────────────── RESULT BANNER ──────────────── */
+.result-card {
+  grid-column: 1 / -1;
+  padding: 32px 36px;
+  border-radius: var(--radius-lg);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  animation: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.result-card.show { display: flex; }
+.result-card.authentic {
+  background: linear-gradient(135deg, rgba(27,107,90,0.10), rgba(27,107,90,0.04));
+  border: 1.5px solid rgba(27,107,90,0.30);
+  box-shadow: 0 12px 40px rgba(27,107,90,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.result-card.fake {
+  background: linear-gradient(135deg, rgba(192,57,43,0.08), rgba(192,57,43,0.03));
+  border: 1.5px solid rgba(192,57,43,0.28);
+  box-shadow: 0 12px 40px rgba(192,57,43,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.result-left { display: flex; align-items: center; gap: 20px; }
+.result-icon {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.authentic .result-icon { background: rgba(27,107,90,0.12); }
+.fake .result-icon      { background: rgba(192,57,43,0.10); }
+
+.result-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.authentic .result-label { color: var(--teal); }
+.fake .result-label      { color: var(--danger); }
+
+.result-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.authentic .result-headline { color: var(--teal); }
+.fake .result-headline      { color: var(--danger); }
+
+.result-detail {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.6;
+  max-width: 380px;
+}
+
+/* Confidence meter */
+.confidence-wrap { flex-shrink: 0; text-align: center; }
+.confidence-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+.conf-ring { display: block; margin: 0 auto; }
+.conf-bg   { fill: none; stroke: rgba(14,34,64,0.08); stroke-width: 6; }
+.conf-fill {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.authentic .conf-fill { stroke: var(--teal); }
+.fake .conf-fill      { stroke: var(--danger); }
+.conf-pct {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+.authentic .conf-pct { fill: var(--teal); }
+.fake .conf-pct      { fill: var(--danger); }
+.conf-unit { font-size: 10px; font-family: 'DM Sans', sans-serif; fill: var(--text-3); font-weight: 500; }
+
+/* ──────────────── SVG ICON HELPER ──────────────── */
+.icon-svg { width: 18px; height: 18px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-logo">
+        <!-- Leaf / Shield SVG -->
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M13 3L21 7.5V14C21 17.866 17.418 21.246 13 23C8.582 21.246 5 17.866 5 14V7.5L13 3Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/>
+          <path d="M10 13.5L12.5 16L17 11" stroke="#a8e6cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Lanka<span>-DNA</span></div>
+        <div class="brand-tag">Physical Unclonable Function · v2.4</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px">
+      <div style="text-align:right">
+        <div style="font-size:12px; color:var(--text-2); font-weight:500">Ceylon Tea Board</div>
+        <div style="font-size:11px; color:var(--text-3)">Authentication Terminal</div>
+      </div>
+      <div class="header-badge">
+        <div class="badge-dot"></div>
+        System Online
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="grid">
+
+    <!-- LEFT: SCANNER -->
+    <div class="card scanner-card">
+      <div class="card-label">NFC Tag Interface</div>
+
+      <!-- SVG Scanner Ring -->
+      <div class="scanner-wrap">
+        <svg class="scanner-svg" viewBox="0 0 200 200">
+          <!-- Tick marks around outer ring -->
+          <g class="scan-tick-marks">
+            <script>
+              // Will be generated by JS
+            </script>
+          </g>
+          <!-- Rings -->
+          <circle class="scan-ring-outer" cx="100" cy="100" r="93"/>
+          <circle class="scan-ring-mid"   cx="100" cy="100" r="78"/>
+          <!-- Animated arcs -->
+          <circle id="arcOuter" class="scan-ring-active"   cx="100" cy="100" r="93" style="stroke-dasharray:0 584"/>
+          <circle id="arcInner" class="scan-ring-active-2" cx="100" cy="100" r="78" style="stroke-dasharray:0 490"/>
+          <!-- Subtle cross-hairs -->
+          <line x1="100" y1="7"  x2="100" y2="15"  stroke="rgba(27,107,90,0.15)" stroke-width="1.5"/>
+          <line x1="100" y1="185" x2="100" y2="193" stroke="rgba(27,107,90,0.15)" stroke-width="1.5"/>
+          <line x1="7"   y1="100" x2="15"  y2="100" stroke="rgba(27,107,90,0.15)" stroke-width="1.5"/>
+          <line x1="185" y1="100" x2="193" y2="100" stroke="rgba(27,107,90,0.15)" stroke-width="1.5"/>
+          <!-- Corner arc decorations -->
+          <path d="M 7 70 A 93 93 0 0 1 30 30" fill="none" stroke="rgba(184,147,90,0.20)" stroke-width="1"/>
+          <path d="M 170 30 A 93 93 0 0 1 193 70" fill="none" stroke="rgba(184,147,90,0.20)" stroke-width="1"/>
+        </svg>
+
+        <!-- Neumorphic center -->
+        <div class="nfc-center" id="nfcCenter">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" id="nfcIconSvg">
+            <!-- NFC waves SVG -->
+            <path d="M12 18 A6 6 0 0 1 18 12" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M8.5 18 A9.5 9.5 0 0 1 18 8.5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.35"/>
+            <path d="M5 18 A13 13 0 0 1 18 5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.2"/>
+            <circle cx="18" cy="18" r="3.5" fill="var(--teal)" opacity="0.7"/>
+            <!-- right side mirror -->
+            <path d="M24 18 A6 6 0 0 0 18 12" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <path d="M27.5 18 A9.5 9.5 0 0 0 18 8.5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.35"/>
+            <path d="M31 18 A13 13 0 0 0 18 5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.2"/>
+          </svg>
+          <div class="nfc-icon-label" id="centerLabel">Tap to Scan</div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="scanner-status">
+        <div class="status-primary" id="statusPrimary">Select authentication mode below</div>
+        <div class="status-sub" id="statusSub">IDLE · AWAITING TAG</div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-group">
+        <button class="nm-btn nm-btn-primary" id="btnGenuine" onclick="runScan('authentic')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1.5L13 4.25V8.5C13 11.15 10.76 13.58 8 14.5C5.24 13.58 3 11.15 3 8.5V4.25L8 1.5Z" stroke="rgba(255,255,255,0.8)" stroke-width="1.2" fill="none"/>
+            <path d="M5.5 8L7.2 9.7L10.5 6.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Scan Genuine Tag
+        </button>
+        <button class="nm-btn nm-btn-danger" id="btnFake" onclick="runScan('fake')">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="6" stroke="var(--danger)" stroke-width="1.2" fill="none"/>
+            <path d="M6 10L10 6M6 6L10 10" stroke="var(--danger)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Scan Cloned Tag
+        </button>
+        <button class="nm-btn nm-btn-ghost" onclick="resetDemo()">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 8A5.5 5.5 0 0 1 4 12.3" stroke="var(--text-2)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+            <path d="M2.5 8A5.5 5.5 0 0 1 12 3.7" stroke="var(--text-2)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+            <path d="M11.5 1.5L12 4l-2.5 0.5" stroke="var(--text-2)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- Waveform -->
+      <div class="card wave-card">
+        <div class="wave-header">
+          <div>
+            <div class="card-label">PUF Jitter Signal</div>
+            <div class="card-title">Nanosecond Timing Variance</div>
+          </div>
+          <div class="wave-pill wave-pill-idle" id="wavePill">Idle</div>
+        </div>
+        <canvas id="waveCanvas"></canvas>
+        <div class="metrics-row">
+          <div class="metric-chip">
+            <div class="metric-chip-label">Entropy Score</div>
+            <div class="metric-chip-value idle" id="mEntropy">—</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-chip-label">Hamming Weight</div>
+            <div class="metric-chip-value idle" id="mHamming">—</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-chip-label">Reproducibility</div>
+            <div class="metric-chip-value idle" id="mStability">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom row: fingerprint + tag info -->
+      <div class="bottom-row">
+        <!-- Fingerprint -->
+        <div class="card" style="padding:24px">
+          <div class="card-label">Silicon Fingerprint Map</div>
+          <div class="card-title" style="font-size:16px">24 × 8 PUF Cell Array</div>
+          <div class="fp-wrap" id="fpGrid"></div>
+        </div>
+
+        <!-- Tag Info -->
+        <div class="card" style="padding:24px">
+          <div class="card-label">Tag Registry</div>
+          <div class="card-title" style="font-size:16px">Verification Record</div>
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-key">
+                <svg class="icon-svg" viewBox="0 0 18 18" fill="none">
+                  <rect x="2" y="3" width="14" height="12" rx="2" stroke="var(--text-3)" stroke-width="1.2"/>
+                  <path d="M5 7h8M5 10h5" stroke="var(--text-3)" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                Tag ID
+              </span>
+              <span class="info-val" id="iTagId">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">
+                <svg class="icon-svg" viewBox="0 0 18 18" fill="none">
+                  <path d="M9 2C6.24 2 4 4.24 4 7C4 10.75 9 16 9 16C9 16 14 10.75 14 7C14 4.24 11.76 2 9 2Z" stroke="var(--text-3)" stroke-width="1.2"/>
+                  <circle cx="9" cy="7" r="1.8" stroke="var(--text-3)" stroke-width="1.2"/>
+                </svg>
+                Estate Origin
+              </span>
+              <span class="info-val" id="iOrigin">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">
+                <svg class="icon-svg" viewBox="0 0 18 18" fill="none">
+                  <circle cx="9" cy="9" r="6.5" stroke="var(--text-3)" stroke-width="1.2"/>
+                  <path d="M9 5.5V9L11.5 11" stroke="var(--text-3)" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                Registered
+              </span>
+              <span class="info-val" id="iDate">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">
+                <svg class="icon-svg" viewBox="0 0 18 18" fill="none">
+                  <path d="M3 9L7 13L15 5" stroke="var(--text-3)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Physics Match
+              </span>
+              <span class="info-val" id="iMatch">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end right-col -->
+
+    <!-- RESULT BANNER -->
+    <div class="card result-card" id="resultCard">
+      <div class="result-left">
+        <div class="result-icon" id="resultIcon">
+          <!-- Icon injected by JS -->
+        </div>
+        <div>
+          <div class="result-label" id="resultLabel">—</div>
+          <div class="result-headline" id="resultHeadline">—</div>
+          <div class="result-detail" id="resultDetail">—</div>
+        </div>
+      </div>
+      <div class="confidence-wrap">
+        <div class="confidence-label">Match Confidence</div>
+        <svg class="conf-ring" width="110" height="110" viewBox="0 0 110 110">
+          <circle class="conf-bg" cx="55" cy="55" r="44"/>
+          <circle class="conf-fill" id="confFill" cx="55" cy="55" r="44" stroke-dasharray="0 276.5"/>
+          <text class="conf-pct" id="confPct" x="55" y="52" text-anchor="middle" dominant-baseline="middle">—</text>
+          <text class="conf-unit" x="55" y="69" text-anchor="middle">CONFIDENCE</text>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- end grid -->
+</div><!-- end page -->
+
+<script>
+/* ─── BUILD FINGERPRINT GRID ─── */
+const fpGrid = document.getElementById('fpGrid');
+for (let i = 0; i < 192; i++) {
+  const c = document.createElement('div');
+  c.className = 'fp-cell';
+  c.id = 'fp' + i;
+  fpGrid.appendChild(c);
+}
+
+/* ─── CANVAS ─── */
+const canvas = document.getElementById('waveCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  canvas.width  = canvas.offsetWidth  * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+resizeCanvas();
+
+/* Deterministic PUF fingerprint seed */
+const genuineSeed = Array.from({length: 192}, (_, i) =>
+  (Math.sin(i * 0.73 + 1.1) * 0.5 + Math.sin(i * 1.37 + 0.4) * 0.3 + Math.sin(i * 3.1) * 0.2) > 0.08 ? 1 : 0
+);
+
+let scanning = false;
+let animFrame = null;
+
+/* ─── WAVEFORM DRAW ─── */
+function drawWave(mode, progress) {
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  ctx.clearRect(0, 0, W, H);
+
+  const N = 280;
+  const color   = mode === 'authentic' ? '#2a8f73' : '#c0392b';
+  const colorLt = mode === 'authentic' ? 'rgba(42,143,115,0.12)' : 'rgba(192,57,43,0.10)';
+
+  // gradient fill under curve
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, mode === 'authentic' ? 'rgba(42,143,115,0.22)' : 'rgba(192,57,43,0.16)');
+  grad.addColorStop(1, 'transparent');
+
+  ctx.beginPath();
+  for (let i = 0; i <= N * progress; i++) {
+    const x = (i / N) * W;
+    let y;
+    if (mode === 'authentic') {
+      y = H/2 + Math.sin(i * 0.38 + 1.2) * 18
+             + Math.sin(i * 1.05) * 9
+             + Math.sin(i * 2.4)  * 4
+             + (genuineSeed[i % 192] - 0.5) * 14;
+    } else {
+      y = H/2 + Math.sin(i * 0.38 + 1.2) * 18
+             + Math.sin(i * 1.05) * 9
+             + Math.sin(i * 2.4)  * 4
+             + (Math.sin(i * 7.3 + 2.1) * 0.5 - 0.25) * 24; // wrong physics
+    }
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.lineTo(N * progress / N * W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  for (let i = 0; i <= N * progress; i++) {
+    const x = (i / N) * W;
+    let y;
+    if (mode === 'authentic') {
+      y = H/2 + Math.sin(i * 0.38 + 1.2) * 18 + Math.sin(i * 1.05) * 9
+             + Math.sin(i * 2.4) * 4 + (genuineSeed[i % 192] - 0.5) * 14;
+    } else {
+      y = H/2 + Math.sin(i * 0.38 + 1.2) * 18 + Math.sin(i * 1.05) * 9
+             + Math.sin(i * 2.4) * 4 + (Math.sin(i * 7.3 + 2.1) * 0.5 - 0.25) * 24;
+    }
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+/* ─── FP CELL COLOUR ─── */
+function colorCell(i, mode) {
+  const cell = document.getElementById('fp' + i);
+  if (!cell) return;
+  if (mode === 'authentic') {
+    cell.style.background = genuineSeed[i] ? '#2a8f73' : 'rgba(42,143,115,0.12)';
+    cell.style.boxShadow  = genuineSeed[i] ? '0 0 4px rgba(42,143,115,0.4)' : 'none';
+  } else {
+    const wrong = Math.random() < 0.19;
+    if (wrong) {
+      cell.style.background = '#c0392b';
+      cell.style.boxShadow  = '0 0 4px rgba(192,57,43,0.5)';
+    } else {
+      cell.style.background = genuineSeed[i] ? 'rgba(192,57,43,0.45)' : 'rgba(14,34,64,0.08)';
+      cell.style.boxShadow  = 'none';
+    }
+  }
+}
+
+/* ─── HELPERS ─── */
+function setStatus(primary, sub) {
+  document.getElementById('statusPrimary').textContent = primary;
+  document.getElementById('statusSub').textContent = sub;
+}
+function setMetric(id, val, cls) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.className = 'metric-chip-value ' + cls;
+}
+function setInfo(id, val, cls) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.className = 'info-val ' + (cls||'');
+}
+function setWavePill(label, cls) {
+  const el = document.getElementById('wavePill');
+  el.textContent = label;
+  el.className   = 'wave-pill ' + cls;
+}
+
+/* ─── RESET ─── */
+function resetDemo() {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  scanning = false;
+
+  const center = document.getElementById('nfcCenter');
+  center.className = 'nfc-center';
+  document.getElementById('nfcIconSvg').innerHTML = nfcIconMarkup();
+  document.getElementById('centerLabel').textContent = 'Tap to Scan';
+
+  const arc1 = document.getElementById('arcOuter');
+  const arc2 = document.getElementById('arcInner');
+  arc1.parentElement.classList.remove('scanning','authentic','fake');
+  arc1.style.strokeDasharray = '0 584';
+  arc2.style.strokeDasharray = '0 490';
+
+  setStatus('Select authentication mode below', 'IDLE · AWAITING TAG');
+  setWavePill('Idle', 'wave-pill-idle');
+
+  const cvW = canvas.offsetWidth, cvH = canvas.offsetHeight;
+  ctx.clearRect(0, 0, cvW, cvH);
+
+  ['mEntropy','mHamming','mStability'].forEach(id => setMetric(id, '—', 'idle'));
+  ['iTagId','iOrigin','iDate','iMatch'].forEach(id => setInfo(id, '—'));
+
+  for (let i = 0; i < 192; i++) {
+    const cell = document.getElementById('fp' + i);
+    if (cell) { cell.style.background = ''; cell.style.boxShadow = ''; }
+  }
+
+  const rc = document.getElementById('resultCard');
+  rc.className = 'card result-card';
+  document.getElementById('confFill').setAttribute('stroke-dasharray', '0 276.5');
+  document.getElementById('confPct').textContent = '—';
+
+  ['btnGenuine','btnFake'].forEach(id => document.getElementById(id).disabled = false);
+}
+
+function nfcIconMarkup(mode) {
+  if (!mode) return `
+    <path d="M12 18 A6 6 0 0 1 18 12" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+    <path d="M8.5 18 A9.5 9.5 0 0 1 18 8.5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.35"/>
+    <path d="M5 18 A13 13 0 0 1 18 5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.2"/>
+    <circle cx="18" cy="18" r="3.5" fill="var(--teal)" opacity="0.7"/>
+    <path d="M24 18 A6 6 0 0 0 18 12" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.5"/>
+    <path d="M27.5 18 A9.5 9.5 0 0 0 18 8.5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.35"/>
+    <path d="M31 18 A13 13 0 0 0 18 5" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.2"/>`;
+  if (mode === 'authentic') return `<path d="M9 17L15.5 11L18.5 14L26 7" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  return `<path d="M9 9L27 27M27 9L9 27" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round"/>`;
+}
+
+/* ─── RUN SCAN ─── */
+function runScan(mode) {
+  if (scanning) return;
+  scanning = true;
+  ['btnGenuine','btnFake'].forEach(id => document.getElementById(id).disabled = true);
+
+  const center   = document.getElementById('nfcCenter');
+  const svgWrap  = center.parentElement.querySelector('.scanner-svg');
+
+  center.className = 'nfc-center scanning';
+  svgWrap.classList.add('scanning');
+
+  const steps = [
+    [200,  () => { setStatus('Reading NFC field…', 'ESTABLISHING RADIO LINK'); }],
+    [900,  () => { setStatus('Extracting PUF response…', 'CHALLENGE · RESPONSE PROTOCOL'); setWavePill('Sampling', 'wave-pill-active'); }],
+    [1600, () => {
+      setStatus('Sampling timing jitter…', 'NANOSECOND VARIANCE CAPTURE');
+      let p = 0;
+      function waveStep() {
+        p = Math.min(p + 0.014, 1);
+        drawWave(mode, p);
+        if (p < 1) animFrame = requestAnimationFrame(waveStep);
+      }
+      waveStep();
+    }],
+    [3000, () => {
+      setStatus('Computing silicon fingerprint…', 'MAPPING PUF CELL ARRAY');
+      let i = 0;
+      function fpStep() {
+        const batch = 6;
+        for (let b = 0; b < batch && i < 192; b++, i++) colorCell(i, mode);
+        if (i < 192) requestAnimationFrame(fpStep);
+      }
+      fpStep();
+    }],
+    [3600, () => {
+      setMetric('mEntropy',  mode === 'authentic' ? '7.94 bits' : '4.21 bits',  mode === 'authentic' ? 'ok' : 'err');
+      setMetric('mHamming',  mode === 'authentic' ? '0.4823'    : '0.6791',     mode === 'authentic' ? 'ok' : 'err');
+      setMetric('mStability',mode === 'authentic' ? '99.1%'     : '61.3%',      mode === 'authentic' ? 'ok' : 'warn');
+    }],
+    [4000, () => {
+      setInfo('iTagId',  mode === 'authentic' ? 'LK–A4F2–9E01' : 'LK–A4F2–9E01 ⚠', mode === 'authentic' ? '' : 'warn');
+      setInfo('iOrigin', mode === 'authentic' ? 'Nuwara Eliya' : 'Unregistered',      mode === 'authentic' ? 'ok' : 'err');
+      setInfo('iDate',   mode === 'authentic' ? '03 Nov 2025'  : 'Not found',          mode === 'authentic' ? '' : 'err');
+      setInfo('iMatch',  mode === 'authentic' ? '99.7% ✓'      : '23.4% ✗',            mode === 'authentic' ? 'ok' : 'err');
+    }],
+    [4400, () => {
+      center.className = 'nfc-center ' + mode;
+      svgWrap.classList.remove('scanning');
+      svgWrap.classList.add(mode);
+      document.getElementById('nfcIconSvg').innerHTML = nfcIconMarkup(mode);
+      document.getElementById('centerLabel').textContent = mode === 'authentic' ? 'Verified' : 'Rejected';
+      setStatus(
+        mode === 'authentic' ? 'Authentication successful' : 'Counterfeit detected',
+        mode === 'authentic' ? 'GENUINE CEYLON TEA CERTIFIED' : 'CLONED TAG · PHYSICS MISMATCH'
+      );
+      setWavePill(mode === 'authentic' ? 'Genuine' : 'Anomaly', mode === 'authentic' ? 'wave-pill-active' : 'wave-pill-danger');
+      // Animate arcs to complete
+      document.getElementById('arcOuter').style.strokeDasharray = mode === 'authentic' ? '584 0' : '120 464';
+      document.getElementById('arcInner').style.strokeDasharray = mode === 'authentic' ? '490 0' : '80 410';
+    }],
+    [4800, () => showResult(mode)],
+  ];
+  steps.forEach(([d, fn]) => setTimeout(fn, d));
+}
+
+/* ─── RESULT CARD ─── */
+function showResult(mode) {
+  const rc = document.getElementById('resultCard');
+  rc.className = 'card result-card show ' + mode;
+
+  document.getElementById('resultLabel').textContent    = mode === 'authentic' ? 'Verified Authentic' : 'Counterfeit Alert';
+  document.getElementById('resultHeadline').textContent = mode === 'authentic' ? 'Genuine Ceylon Tea'  : 'Cloned Tag Detected';
+  document.getElementById('resultDetail').textContent   = mode === 'authentic'
+    ? 'PUF silicon fingerprint matches registered profile with 99.7% confidence. Chip physics verified. Origin: Dimbula Valley Estate, Nuwara Eliya. Certified by the Ceylon Tea Board.'
+    : 'Tag serial number is a known ID — but the silicon timing signature does not match the registered chip. Physical Unclonable Function cannot be copied. This package should be rejected.';
+
+  const iconEl = document.getElementById('resultIcon');
+  iconEl.innerHTML = mode === 'authentic'
+    ? `<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M16 3L27 9V17C27 22.5 22.1 27.4 16 29.5C9.9 27.4 5 22.5 5 17V9L16 3Z" stroke="var(--teal)" stroke-width="1.5" fill="rgba(27,107,90,0.12)"/>
+        <path d="M10 16L14 20L22 12" stroke="var(--teal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+       </svg>`
+    : `<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M16 3L27 9V17C27 22.5 22.1 27.4 16 29.5C9.9 27.4 5 22.5 5 17V9L16 3Z" stroke="var(--danger)" stroke-width="1.5" fill="rgba(192,57,43,0.10)"/>
+        <path d="M11 11L21 21M21 11L11 21" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+       </svg>`;
+
+  const pct   = mode === 'authentic' ? 99.7 : 23.4;
+  const circ  = 2 * Math.PI * 44; // r=44 → ≈276.46
+  setTimeout(() => {
+    document.getElementById('confFill').setAttribute('stroke-dasharray', `${(pct/100)*circ} ${circ}`);
+    // Animate percentage count
+    let cur = 0;
+    const target = pct;
+    const tick = setInterval(() => {
+      cur = Math.min(cur + (target > 50 ? 3.2 : 1.2), target);
+      document.getElementById('confPct').textContent = cur.toFixed(cur >= target ? 1 : 0) + '%';
+      if (cur >= target) clearInterval(tick);
+    }, 18);
+  }, 100);
+}
+</script>
+</body>
+</html>
